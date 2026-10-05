@@ -210,7 +210,17 @@ Errors: `search_not_a_directory`, `search_term_too_short`,
 
 Returns a zip file with everything in the directory. The zip is made while it
 is sent, so the response has no `Content-Length` and the download can't be
-continued when it breaks.
+continued when it breaks. When a file can't be read after the zip has started,
+the server breaks the connection off instead of finishing the zip, so your HTTP
+client reports an incomplete response.
+
+To download only a part of the directory, add an `include` parameter for every
+file or directory you want. The value is the path inside the directory:
+
+`GET /filesystem/me/documents?bulk_download&include=report.pdf&include=archive/2025`
+
+The names in the zip are the paths inside the directory, without a `/` in
+front.
 
 ### Trash
 
@@ -529,17 +539,30 @@ every time. A name which does not exist gives `user_not_found`.
 }
 ```
 
-**`password_permissions`** is for S3 clients, see [S3 in the filesystem
-guide](/filesystem/#s3). The keys are the passwords, of 8 to 50 characters.
-Each one can have a `label` of up to 100 characters to remember what it is for.
-This object replaces the list which was there too. The HTTP API itself has no
-way to send a password.
+**`password_permissions`** is for everybody who has one of the passwords. The
+keys are the passwords, of 8 to 50 characters. Each one can have a `label` of
+up to 100 characters to remember what it is for. This object replaces the list
+which was there too.
 
 ```json
 {
 	"nB7q2LwX9cRt4VzK": {"read": true, "write": true, "delete": false, "label": "Backup of the NAS"}
 }
 ```
+
+Send the password in the `password` parameter of the URL. It also works in a
+cookie called `nova_fs_password`, URL encoded, which is what the website uses.
+What a password holder writes without being logged in is created by the owner
+of the directory. S3 clients use the password as their secret key, see [S3 in
+the filesystem guide](/filesystem/#s3).
+
+```
+curl "https://nova.storage/api/filesystem/{id}?stat&password=nB7q2LwX9cRt4VzK"
+```
+
+When a request is refused and the directory has passwords, the error is
+`password_required` instead of `permission_denied`, unless the request had a
+valid password already.
 
 The user and password lists can have 100 entries each.
 
@@ -580,6 +603,7 @@ The root itself can't be deleted, that gives `cannot_modify_root_dir`.
 | Status | `value`                    | Meaning                                                      |
 |--------|----------------------------|--------------------------------------------------------------|
 | 400    | `permission_denied`        | You are not allowed to do this with this path, or the API key is not allowed to use it |
+| 403    | `password_required`        | You are not allowed to do this, but one of the [passwords](#sharing) of the directory may allow it |
 | 400    | `node_already_exists`      | There is a file or directory with this name already          |
 | 400    | `directory_not_empty`      | The directory has something in it, use `recursive`           |
 | 400    | `node_is_a_directory`      | This can only be done with a file                            |

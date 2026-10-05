@@ -5,21 +5,23 @@ weight = 20
 
 ## Pricing
 
+The storage and data transfer of each plan are listed on the [home
+page](/#subscription-plans).
+
 Every time you create or remove a file your account's storage usage will be
 updated. This can take some time. If your account's storage is full you will no
 longer be able to upload anything to the filesystem.
 
-The Pro subscription has a storage limit of 2 TB. It doesn't show on the profile
-page because it's calculated differently from the other plans, but it is there.
+If you need more than your plan includes, turn on usage based billing in the
+[subscription
+settings](https://nova.storage/user/subscription/metered_billing). Storage
+above your plan is then charged at €4 per TB per month, and data transfer at €1
+per TB. You can view what you were charged in the [transaction
+log](https://nova.storage/user/subscription/transactions).
 
-For Prepaid plans the storage is charged at €4 per TB per month. You can view
-your usage in the [transaction
-log](https://nova.storage/user/prepaid/transactions).
-
-Downloads from the filesystem are charged at €1 / TB for prepaid. With Patreon
-plans there's a monthly limit. If you turn hotlinking off in the account
-settings then other people will use their own daily download limit. Otherwise
-they will use your account's transfer limit.
+Downloads of your files count towards your data transfer, also when someone
+else downloads them. See [how the egress traffic limit
+works](/questions_and_answers/#how-does-the-egress-traffic-limit-work).
 
 ### Metadata storage cost
 
@@ -39,7 +41,7 @@ reasons why this rule was put into place:
   that's 4 KiB, so 10 kB is comparable in that regard.
 
 To put the pricing into perspective: Storing 10 kB on Nova costs
-€0,00000004. For €1 a month you can store 25 million directories.
+€0,00000002. For €1 a month you can store 50 million directories.
 
 ## Directory sharing
 
@@ -51,6 +53,12 @@ pencil icon next to the directory in the file viewer.
 Shared directories and files will have a shared icon next to them in the file
 manager. Clicking that icon will open the shared link. You can also copy the
 shared link directly with the `Copy link` button in the toolbar.
+
+A directory can also be shared with a password instead of with everyone who has
+the link. Add one under **Password permissions** in the Sharing tab. Visitors
+of the shared link are asked for the password. To let them skip that, add it to
+the link: `https://nova.storage/d/abcd1234?password=your-password`. A link like
+that also gets a preview in chat apps, a link without the password does not.
 
 If a shared file gets reported for breaking the [content
 policy](/content_policy) your ability to share files from your account may be
@@ -249,7 +257,7 @@ read permission to hand out read-only access, or leave out delete permission
 for a backup tool which should never remove anything. You can add a password
 for every device or person, and removing a password revokes its access right
 away. Give each password a label to remember what it's for, the settings show
-when it was last used. Passwords need to be 16 to 50 characters long, the
+when it was last used. Passwords need to be 8 to 50 characters long, the
 Generate button creates a random one for you.
 
 Use these settings in your S3 client:
@@ -305,7 +313,9 @@ paths, and that comes with some differences from Amazon S3:
  * Multipart uploads are joined into one file when they complete. This reads
    the uploaded parts back, which counts towards your transfer limit, and it
    can take a moment for large files. The ETag of the result is the MD5 of the
-   whole file instead of the multipart ETag Amazon uses.
+   whole file instead of the multipart ETag Amazon uses. Until then the parts
+   are kept in a `.s3_multipart` directory in the bucket. S3 clients don't see
+   it, and it stays there when it is empty.
  * Object metadata is limited to 2 KB. Modification times are stored in
    milliseconds, but rclone gets its own timestamps back exactly.
  * Anyone with a password gets the access a shared directory gives: files which

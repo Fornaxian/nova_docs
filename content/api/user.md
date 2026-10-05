@@ -138,13 +138,13 @@ curl -u ":$NOVA_KEY" https://nova.storage/api/user
 	"email_verified": true,
 	"otp_enabled": false,
 	"subscription": {
-		"id": "mercury",
-		"name": "Mercury",
+		"id": "sagittarius",
+		"name": "Sagittarius",
 		"type": "subscription",
 		"monthly_fee": 16000000,
 		"min_months": 1,
 		"file_size_limit": 100000000000,
-		"storage_limit": 4000000000000,
+		"storage_limit": 8000000000000,
 		"price_per_tb_storage": 4000000,
 		"price_per_tb_bandwidth": 1000000,
 		"monthly_transfer_cap": 16000000000000,
@@ -186,7 +186,7 @@ curl -u ":$NOVA_KEY" https://nova.storage/api/user
 | `embed_domains`           | The websites which can embed files of this account, with spaces in between. Empty is all of them |
 | `affiliate_user_name`     | The user who gets the affiliate reward for this account         |
 | `checkout_country`, `checkout_name`, `checkout_provider` | What the user filled in at their last payment, to fill the form in for them next time |
-| `usage_based_billing`     | Whether usage above the limits of the plan is billed, instead of blocked |
+| `usage_based_billing`     | Whether usage above the limits of the plan is billed, instead of blocked. See [charges](/api/billing/#charges) |
 
 ## PUT /user
 

@@ -26,7 +26,7 @@ curl https://nova.storage/api/misc/subscriptions
 		"monthly_fee": 2000000,
 		"min_months": 6,
 		"file_size_limit": 100000000000,
-		"storage_limit": 500000000000,
+		"storage_limit": 1000000000000,
 		"price_per_tb_storage": 4000000,
 		"price_per_tb_bandwidth": 1000000,
 		"monthly_transfer_cap": 2000000000000,
@@ -57,6 +57,24 @@ monthly_fee × months × discount
 
 The `subscription` field of [GET /user](/api/user/#get-user) has the same
 format. The free plan is not in this list. It has an empty `id`.
+
+## Charges
+
+The plan is charged from the credit every day. A day costs `monthly_fee ×
+discount`, divided by the 30.4375 days of an average month.
+
+Storage and transfer above the limits of the plan are refused, unless
+`usage_based_billing` is on for the account, see [PUT /user](/api/user/#put-user).
+Then this usage is charged together with the plan: `price_per_tb_storage` per
+TB per month, and `price_per_tb_bandwidth` per TB.
+
+When the credit is used up the balance goes below zero and the user gets an
+e-mail. The plan keeps working for a week. If the balance is still negative
+after that week, the account goes back to the free plan. The files stay.
+
+Usage above the limits is charged afterwards, so it is only allowed while the
+balance is not further below zero than the price of the subscription period.
+After that the limits of the plan apply again, until credit is added.
 
 ## GET /misc/vat_rate/{country}
 
@@ -180,21 +198,21 @@ curl -u ":$NOVA_KEY" -o invoice.pdf \
 ## GET /user/transactions/{month}
 
 Lists what was added to and taken from the credit of the account in a month.
-`{month}` has the format `2026-10`.
+`{month}` has the format `2026-10`. Charges are negative amounts.
 
 Permission: `billing_read`.
 
 ```json
 [
 	{
-		"time": "2026-10-02T00:00:00Z",
+		"time": "2026-10-02T00:01:00.079Z",
 		"new_balance": 24500000,
 		"deposit_amount": 0,
-		"subscription_charge": 533333,
-		"storage_charge": 0,
-		"storage_used": 71244835712,
+		"subscription_charge": -525667,
+		"storage_charge": -65708,
+		"storage_used": 500000000000,
 		"bandwidth_charge": 0,
-		"bandwidth_used": 9120338177,
+		"bandwidth_used": 0,
 		"affiliate_amount": 0,
 		"affiliate_count": 0
 	}
@@ -207,10 +225,10 @@ Permission: `billing_read`.
 | `new_balance`         | The credit after this transaction                              |
 | `deposit_amount`      | Credit which was added by a payment                            |
 | `subscription_charge` | What was charged for the plan                                  |
-| `storage_charge`      | What was charged for storage                                   |
-| `storage_used`        | The storage which was in use, in bytes                         |
-| `bandwidth_charge`    | What was charged for transfer                                  |
-| `bandwidth_used`      | The transfer which was used, in bytes                          |
+| `storage_charge`      | What was charged for storage above the plan                    |
+| `storage_used`        | The storage above the plan which was charged, in bytes         |
+| `bandwidth_charge`    | What was charged for transfer above the plan                   |
+| `bandwidth_used`      | The transfer above the plan which was charged, in bytes        |
 | `affiliate_amount`    | Credit which was earned with the affiliate program             |
 | `affiliate_count`     | The number of users it was earned with                         |
 
@@ -221,7 +239,7 @@ The plan is changed with [PUT /user](/api/user/#put-user), which needs the
 
 ```
 curl -u ":$NOVA_KEY" -X PUT \
-    -d subscription=mercury -d subscription_months=6 \
+    -d subscription=sol -d subscription_months=6 \
     https://nova.storage/api/user
 ```
 
