@@ -1,33 +1,91 @@
-@mixin theme-dark {
+// The default Nova theme, with the colours from layout.css in nova_web. Dark
+// is the default, the light variant follows the browser's preference
+@mixin theme-nova {
 	--font-size: 17px;
 
-	--body-background: #0d0015;
+	--body-background: #15161c;
 	--body-background-tint: none;
+	--body-font-color: #e6e8ef;
+	--panel-background: rgb(28 29 37 / 90%);
+	--accent-color: #49dfa0;
 
-	--body-font-color: #eeeeee;
-
-	--color-link: #50FA7B;
-	--color-visited-link: #44d368;
+	--color-link: #70ebb8;
+	--color-visited-link: #70ebb8;
 
 	--icon-filter: brightness(0) invert(1);
 
-	--gray-100: #170025;
-	--gray-200: #1e0030;
-	--gray-500: #230039;
+	--gray-100: #252733;
+	--gray-200: #2e3040;
+	--gray-500: #737890;
 
-	@include accent("default", #81a1c1);
-	@include accent("note", #5e81ac);
-	@include accent("tip", #a3be8c);
-	@include accent("important", #b48ead);
-	@include accent("warning", #d08770);
-	@include accent("caution", #bf616a);
+	@include accent("default", #737890, 0.12);
+	@include accent("note", #4987df, 0.12);
+	@include accent("tip", #49df7b, 0.12);
+	@include accent("important", #49dfa0, 0.12);
+	@include accent("warning", #dfba49, 0.12);
+	@include accent("caution", #df5d49, 0.12);
 
 	// Fallback for {{< hint >}} shortcodes
-	@include accent("info", #5e81ac);
-	@include accent("success", #a3be8c);
-	@include accent("danger", #bf616a);
+	@include accent("info", #4987df, 0.12);
+	@include accent("success", #49df7b, 0.12);
+	@include accent("danger", #df5d49, 0.12);
+
+	@media (prefers-color-scheme: light) {
+		--body-background: #e9ebf0;
+		--body-font-color: #1b1d25;
+		--panel-background: rgb(245 246 249 / 90%);
+		--accent-color: #09714b;
+
+		--color-link: #09714b;
+		--color-visited-link: #09714b;
+
+		--icon-filter: none;
+
+		--gray-100: #ffffff;
+		--gray-200: #d3d7e0;
+		--gray-500: #80859a;
+
+		@include accent("default", #80859a, 0.12);
+		@include accent("note", #2164ca, 0.12);
+		@include accent("tip", #15793a, 0.12);
+		@include accent("important", #09714b, 0.12);
+		@include accent("warning", #995c00, 0.12);
+		@include accent("caution", #ba2c37, 0.12);
+
+		@include accent("info", #2164ca, 0.12);
+		@include accent("success", #15793a, 0.12);
+		@include accent("danger", #ba2c37, 0.12);
+	}
 }
 
+// The page background is the same as in the app: two faint glows in the accent
+// colour on a layer which stays in place while the page scrolls. Browsers
+// don't dither gradients, the noise tile on top hides the colour bands
+body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	--glow: color-mix(in srgb, var(--accent-color) 7%, transparent);
+	background-image:
+		url("data:image/svg+xml,\
+			<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'>\
+			<filter id='n' color-interpolation-filters='sRGB'>\
+			<feTurbulence type='fractalNoise' baseFrequency='.9' stitchTiles='stitch'/>\
+			<feColorMatrix values='4 0 0 0 -1.5 4 0 0 0 -1.5 4 0 0 0 -1.5 0 0 0 0 1'/>\
+			</filter>\
+			<rect width='128' height='128' filter='url(%23n)' opacity='.008'/>\
+			</svg>"),
+		radial-gradient(ellipse 70% 60% at 10% 15%, var(--glow), transparent),
+		radial-gradient(ellipse 70% 60% at 85% 80%, var(--glow), transparent);
+}
+
+// The content is on a panel, like the pages in the app
+.book-page {
+	margin: 4px;
+	border-radius: 8px;
+	background: var(--panel-background);
+}
 
 // Fix overflow issue in header, the text was clipping. We fix it by setting
 // overflow: visible
