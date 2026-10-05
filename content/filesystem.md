@@ -315,7 +315,5 @@ paths, and that comes with some differences from Amazon S3:
 
 ## Filesystem API
 
-There is a public filesystem REST API, but it is not documented currently. The
-best reference for how to use the API would be the TypeScript client which the
-website uses as well. That can be found [on
-GitHub](https://github.com/Fornaxian/pixeldrain_web/blob/master/svelte/src/filesystem/FilesystemAPI.ts).
+The filesystem has a REST API, which is the one the website uses too. It is
+described in the [API documentation](/api/filesystem/).
