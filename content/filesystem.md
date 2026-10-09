@@ -73,6 +73,8 @@ Here is a quick overview of the filesystem's limits:
  * File/directory names can be up to 255 bytes long
  * Path names can be up to 4095 bytes long
  * You can have a maximum of 64 nested directories
+ * Requests are limited per minute, to 6000 reads and 3000 writes for every TB
+   of storage in your subscription. See [rate limits](/api/#rate-limits)
  * The filesystem does not support hard or symbolic links, this might change
    later
 
@@ -239,8 +241,8 @@ heart's desire.
 
 To access a shared directory in read-only mode you need to enter the directory
 ID as username in your FTP client. The directory ID can be found at the end of a
-shared directory URL. Example: `https://nova.storage/d/abcd1234`, in this case
-`abcd1234` is the directory ID. The ID will always be 8 characters long and is
+shared directory URL. Example: `https://nova.storage/d/6m6r7854Ubzt491q4AJuCb`,
+in this case `6m6r7854Ubzt491q4AJuCb` is the directory ID. The ID is
 case-sensitive. The password must be left empty.
 
 ### S3
@@ -251,13 +253,13 @@ S3. S3 access is available with a subscription.
 
 To create credentials, open the settings of a directory with the edit button,
 go to the Sharing tab and add a password under **Password permissions**. The
-directory ID is your access key and the password is your secret key. The
-password's permissions decide what S3 clients can do with it: give it only
-read permission to hand out read-only access, or leave out delete permission
-for a backup tool which should never remove anything. You can add a password
-for every device or person, and removing a password revokes its access right
-away. Give each password a label to remember what it's for, the settings show
-when it was last used. Passwords need to be 8 to 50 characters long, the
+password is your secret key, and the name of the bucket is also your access
+key. The password's permissions decide what S3 clients can do with it: give it
+only read permission to hand out read-only access, or leave out delete
+permission for a backup tool which should never remove anything. You can add a
+password for every device or person, and removing a password revokes its access
+right away. Give each password a label to remember what it's for, the settings
+show when it was last used. Passwords need to be 8 to 50 characters long, the
 Generate button creates a random one for you.
 
 Use these settings in your S3 client:
@@ -265,11 +267,14 @@ Use these settings in your S3 client:
 | Setting          | Value                                                |
 |------------------|------------------------------------------------------|
 | Endpoint         | `https://s3.nova.storage`                            |
-| Bucket           | The directory ID, shown in the S3 access section     |
-| Access key       | The directory ID                                     |
+| Bucket           | The bucket name shown in the S3 access section       |
+| Access key       | The same as the bucket                               |
 | Secret key       | One of the directory's passwords                     |
 | Region           | `us-east-1`, any other value works too               |
 | Addressing style | Path style                                           |
+
+The directory ID works in both places too. As a bucket name it is
+case-sensitive, which clients like Proxmox Backup Server don't accept.
 
 For rclone, the native backend described above works better with Nova than S3
 does. If you want to use S3 anyway, this is the configuration:
@@ -279,7 +284,7 @@ does. If you want to use S3 anyway, this is the configuration:
 type = s3
 provider = Other
 endpoint = https://s3.nova.storage
-access_key_id = <directory ID>
+access_key_id = <bucket>
 secret_access_key = <password>
 list_url_encode = true
 ```
@@ -288,12 +293,12 @@ The AWS command line tools need to be told to use path style addressing:
 
 ```
 aws configure set default.s3.addressing_style path
-aws --endpoint-url https://s3.nova.storage s3 ls s3://<directory ID>/
+aws --endpoint-url https://s3.nova.storage s3 ls s3://<bucket>/
 ```
 
-For restic, put the directory ID in the `AWS_ACCESS_KEY_ID` environment
+For restic, put the bucket name in the `AWS_ACCESS_KEY_ID` environment
 variable, the password in `AWS_SECRET_ACCESS_KEY`, and use a repository path
-like `s3:https://s3.nova.storage/<directory ID>/restic`.
+like `s3:https://s3.nova.storage/<bucket>/restic`.
 
 #### Differences from Amazon S3
 
@@ -308,8 +313,10 @@ paths, and that comes with some differences from Amazon S3:
    too.
  * Deleting the last object in a directory also removes the directory, just
    like a prefix disappears in S3.
- * Only path style addressing is supported. Bucket names are case-sensitive,
-   which the old AWS SDK for Java (version 1) does not accept.
+ * Only path style addressing is supported.
+ * Conditional writes are limited to uploads with `If-None-Match: *`, which
+   never replace an existing object. `If-Match` is not supported, and neither
+   are conditions on a copy.
  * Multipart uploads are joined into one file when they complete. This reads
    the uploaded parts back, which counts towards your transfer limit, and it
    can take a moment for large files. The ETag of the result is the MD5 of the

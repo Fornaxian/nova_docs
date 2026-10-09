@@ -12,10 +12,10 @@ All filesystem endpoints share one path:
 `{root}` is where the path starts. It is one of:
 
  * `me`: your own home directory. This needs an API key.
- * The ID of a file or directory, like `6m6r7854Ubzt491q4AJuCb`. This is how
-   shared files are opened, with or without an API key. The ID of a shared
-   directory is the last part of its link on the website. Your own files and
-   directories can be opened by their ID too.
+ * The [ID](#ids) of a file or directory, like `6m6r7854Ubzt491q4AJuCb`. This
+   is how shared files are opened, with or without an API key. The ID of a
+   shared directory is the last part of its link on the website. Your own files
+   and directories can be opened by their ID too.
 
 The rest is a normal path with slashes. Names in the path have to be URL
 encoded, so a space is `%20`. Some examples:
@@ -86,6 +86,19 @@ These fields are only there when they have a value:
 | `password_permissions` | What the holders of a password can do, by password. Only visible to the owner |
 
 How the three permission fields work is explained under [Sharing](#sharing).
+
+## IDs
+
+The ID of a node is a UUID. It is written in base58, with the Bitcoin alphabet,
+to keep links short: `6m6r7854Ubzt491q4AJuCb` is
+`2ea605b5-be32-4e7b-8417-57bb1b4ff708`. An ID is 22 characters at most, some are
+shorter.
+
+Everywhere Nova takes an ID you can send the UUID instead: in API paths and
+parameters, in links on the website, and as the login for FTP and S3. So an app
+which keeps IDs in its database can decode them to their 16 bytes and store them
+in a UUID column. In responses `id` is always in base58, and `path` starts with
+the root the way the request wrote it.
 
 ## GET /filesystem/{path}
 
@@ -626,4 +639,5 @@ The root itself can't be deleted, that gives `cannot_modify_root_dir`.
 | 404    | `not_found`                | There is no node with the ID which is used as root           |
 | 404    | `path_not_found`           | There is nothing at this path                                |
 | 413    | `file_too_large`           | The file is too large for this                               |
+| 429    | `rate_limit_reached`       | Too many requests in the last minute, see [rate limits](/api/#rate-limits) |
 | 451    | `unavailable_for_legal_reasons` | The node was blocked after an abuse report. `extra` has `abuse_type` and `abuse_report_time` |

@@ -175,8 +175,21 @@ of the API are listed on the page of that part.
 
 ## Rate limits
 
-An IP address can make 6000 requests per minute. Above that the API answers
-with status 429 and the error `ip_rate_limit_reached`.
+Requests to the [filesystem](/api/filesystem/) are limited per account. For
+every TB of storage in the subscription an account can make 6000 read requests
+and 3000 write requests per minute. The Free plan gets 300 and 150. Above that
+the API answers with status 429 and the error `rate_limit_reached`, and S3 with
+503 `SlowDown`.
+
+Every path a request looks up counts. A rename is a read and a write, and an
+S3 request which deletes a thousand keys is a thousand writes.
+
+The limit is that of the owner of the files. Requests are counted for the
+account which makes them, or for the owner when the client is not logged in.
+FTP and S3 requests count together with those to the API.
+
+On the other endpoints an IP address can make 6000 requests per minute. Above
+that the API answers with status 429 and the error `ip_rate_limit_reached`.
 
 Logging in and registering have their own limits, which are on the
 [account](/api/user/) page.
