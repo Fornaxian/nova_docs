@@ -18,6 +18,8 @@ The API is split into these parts:
  * [Filesystem](/api/filesystem/): upload, download, list, move, delete and
    share files
  * [Account](/api/user/): registration, login, account settings and statistics
+ * [Remote sync](/api/remote_sync/): copy files from and to other storage
+   services on Nova's servers
  * [API keys](/api/session/): create and delete API keys, and what the
    permissions of a key mean
  * [OAuth login for apps](/api/oauth/): let users log in to your app without

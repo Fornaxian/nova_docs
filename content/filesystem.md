@@ -314,9 +314,8 @@ paths, and that comes with some differences from Amazon S3:
  * Deleting the last object in a directory also removes the directory, just
    like a prefix disappears in S3.
  * Only path style addressing is supported.
- * Conditional writes are limited to uploads with `If-None-Match: *`, which
-   never replace an existing object. `If-Match` is not supported, and neither
-   are conditions on a copy.
+ * Conditional writes with `If-None-Match: *` or `If-Match` work for uploads,
+   but not for copies.
  * Multipart uploads are joined into one file when they complete. This reads
    the uploaded parts back, which counts towards your transfer limit, and it
    can take a moment for large files. The ETag of the result is the MD5 of the
