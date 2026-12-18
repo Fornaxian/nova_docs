@@ -60,6 +60,10 @@ of the shared link are asked for the password. To let them skip that, add it to
 the link: `https://nova.storage/d/abcd1234?password=your-password`. A link like
 that also gets a preview in chat apps, a link without the password does not.
 
+To make a temporary link, give the password an expiry date and copy its link
+with the **Copy link** button. The password stops working after that date.
+Remove the password to disable the link sooner.
+
 If a shared file gets reported for breaking the [content
 policy](/content_policy) your ability to share files from your account may be
 taken away.
@@ -210,7 +214,7 @@ network drive. If it doesn't work, you can check the logs with `journalctl
 --user -u rclone@Nova`.
 
 If you can't get it to work you can always ask for help on our [Discord
-community](https://discord.gg/TWKGvYAFvX).
+community](https://discord.gg/NhUuF9vz38).
 
 ### FTPS
 
@@ -300,6 +304,33 @@ For restic, put the bucket name in the `AWS_ACCESS_KEY_ID` environment
 variable, the password in `AWS_SECRET_ACCESS_KEY`, and use a repository path
 like `s3:https://s3.nova.storage/<bucket>/restic`.
 
+#### Presigned URLs
+
+A presigned URL gives temporary access to a single object to people who don't
+have the password, for downloading or for uploading. The S3 SDKs and tools like
+rclone can make them:
+
+```
+rclone link --expire 1h NovaS3:<bucket>/file.zip
+```
+
+ * A URL is valid for 7 days at most. It stops working earlier when the password
+   it was signed with expires or is removed.
+ * The URL has to be signed with signature version 4. In boto3 you need to ask
+   for that with `Config(signature_version="s3v4")`.
+ * To share a whole directory, use a [temporary link](#directory-sharing)
+   instead.
+
+#### Public buckets
+
+When the **Link permissions** of a directory allow reading, everyone can list
+the bucket and download objects from it without signing the request, at
+`https://s3.nova.storage/<bucket>/<key>`. Uploading and deleting always needs a
+password. To make only a part of a bucket public, share that subdirectory. It
+has its own bucket name.
+
+Scripts in HTML files don't run, so this can't be used for hosting web apps.
+
 #### Differences from Amazon S3
 
 Nova is a real filesystem, not an object store. Object keys are stored as
@@ -326,8 +357,8 @@ paths, and that comes with some differences from Amazon S3:
    milliseconds, but rclone gets its own timestamps back exactly.
  * Anyone with a password gets the access a shared directory gives: files which
    were blocked because of an abuse report can't be downloaded through S3.
- * Presigned URLs, versioning, object locking, ACLs, bucket policies, tagging,
-   storage classes and lifecycle rules are not supported.
+ * Versioning, object locking, ACLs, bucket policies, CORS, tagging, storage
+   classes and lifecycle rules are not supported.
 
 ## Filesystem API
 

@@ -48,6 +48,7 @@ service. Other options are ignored.
 | `ftp`        | `host`, `port`, `user`, `pass`, `tls`, `explicit_tls`            |
 | `webdav`     | `url`, `vendor`, `user`, `pass`                                  |
 | `pixeldrain` | `api_key`, `api_url`, `root_folder_id`                           |
+| `pixeldrain_files` | `api_key`, `albums`                                        |
 
 Passwords are sent as they are, not obscured the way rclone stores them in its
 config file. `key_pem` can keep its line breaks, it doesn't have to be on one
@@ -61,6 +62,19 @@ The key needs `account_read`, rclone checks it with
 key. A key which only works in one
 directory needs that directory's ID in `root_folder_id`, and a shared
 directory can be copied with its ID there and no key.
+
+`pixeldrain_files` imports the files and albums of a pixeldrain account, the
+ones outside its filesystem. Nova copies those itself, without rclone. It only
+works as an import without `sync`, and has no `path`. `api_key` is a key of the
+pixeldrain account with the `file_read` permission. With `albums=true` every
+album becomes a directory with the title of the album, and only the files which
+are in no album go in the directory itself. Without it all files of the account
+go in the directory.
+
+Nothing in the directory is replaced. A file which is already there with the
+same SHA-256 hash is skipped. When its name is taken by other contents the file
+gets its pixeldrain ID in its name, like `photo (abc123).jpg`. A slash in a
+name becomes an underscore.
 
 ```
 curl -u ":$NOVA_KEY" \
@@ -81,6 +95,7 @@ seconds, and has the error of rclone in `error`.
 | 403    | `remote_sync_paid_plans_only`   | The account is on the free plan                 |
 | 403    | `remote_sync_not_own_directory` | The directory belongs to someone else           |
 | 400    | `remote_sync_not_a_directory`   | `directory` is a file, or a path                |
+| 400    | `remote_sync_import_only`       | `pixeldrain_files` with `direction=export` or `sync=true` |
 | 409    | `remote_sync_running`           | Two other remote syncs of the account are still running |
 
 ## POST /user/remote_sync/{id}/restart

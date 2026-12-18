@@ -430,7 +430,8 @@ Things to know:
  * When the upload breaks off nothing is saved, and a file which was already
    at the path stays as it was.
 
-Errors: `user_out_of_space`, `account_banned`, `node_is_a_directory`.
+Errors: `user_out_of_space`, `account_banned`, `node_is_a_directory`,
+`cannot_modify_root_dir`.
 
 ## POST /filesystem/{path}
 
@@ -523,6 +524,10 @@ permission is an object with three booleans:
 {"read": true, "write": false, "delete": false}
 ```
 
+It can also have an `expires` time, like `"expires": "2027-01-31T12:00:00Z"`.
+After that the permissions don't work anymore, and users and passwords are
+removed from the list. Without it they work forever.
+
 The permissions count for the node and everything in it, and only when the
 node is opened by its ID: `/filesystem/{id of the shared node}/...`. Sharing
 needs a plan which allows it. Without one the error is `sharing_not_allowed`,
@@ -538,8 +543,8 @@ curl -u ":$NOVA_KEY" -d action=update \
     https://nova.storage/api/filesystem/me/documents
 ```
 
-`write` only works for visitors who are logged in, because everything in the
-filesystem needs to have a user who created it.
+`write` and `delete` only work for visitors who are logged in, because
+everything in the filesystem needs to have a user who created it.
 
 **`user_permissions`** is for other users of Nova. It is an object with user
 names as keys. The object replaces the list which was there, so send all users
