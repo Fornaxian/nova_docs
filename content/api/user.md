@@ -179,7 +179,7 @@ curl -u ":$NOVA_KEY" https://nova.storage/api/user
 	"checkout_country": "NLD",
 	"checkout_name": "",
 	"checkout_provider": "",
-	"usage_based_billing": false,
+	"metered_billing": false,
 	"recurring_payment": "",
 	"recurring_cancelled": false
 }
@@ -204,7 +204,7 @@ curl -u ":$NOVA_KEY" https://nova.storage/api/user
 | `embed_domains`           | The websites which can embed files of this account, with spaces in between. Empty is all of them |
 | `affiliate_user_name`     | The user who gets the affiliate reward for this account         |
 | `checkout_country`, `checkout_name`, `checkout_provider` | What the user filled in at their last payment, to fill the form in for them next time |
-| `usage_based_billing`     | Whether usage above the limits of the plan is billed, instead of blocked. See [charges](/api/billing/#charges) |
+| `metered_billing`     | Whether usage above the limits of the plan is billed, instead of blocked. See [charges](/api/billing/#charges) |
 | `recurring_payment`       | The payment provider which runs a [subscription](/api/billing/#subscriptions) for the plan, like `stripe`. Empty when the plan is prepaid from the credit |
 | `recurring_cancelled`     | Whether that subscription was cancelled. It ends at `subscription_period_end` |
 
@@ -232,8 +232,8 @@ Billing settings:
 |-----------------------|----------------------------------------------------------------|
 | `subscription`        | The `id` of a plan, see [changing the plan](/api/billing/#changing-the-plan) |
 | `subscription_months` | The subscription period: `1`, `6` or `12`                      |
-| `usage_based_billing` | `true` or `false`. Turning it on gives 400 `usage_billing_unavailable` when the account has a subscription whose provider can't bill usage |
-| `transfer_cap`        | A transfer limit per 30 days in bytes, to keep downloads of shared files from using all transfer. 0 removes it. It can't be higher than the transfer of the plan, unless usage based billing is on |
+| `metered_billing` | `true` or `false`. Turning it on gives 400 `metered_billing_unavailable` when the account has a subscription whose provider can't bill usage |
+| `transfer_cap`        | A transfer limit per 30 days in bytes, to keep downloads of shared files from using all transfer. 0 removes it. It can't be higher than the transfer of the plan, unless metered billing is on |
 | `checkout_country`    | Country code of three letters                                  |
 | `checkout_name`       | Name for payments, up to 100 characters                        |
 | `checkout_provider`   | The payment method the user chose last                         |
@@ -260,7 +260,7 @@ the Nova website, because the link in the e-mail goes there.
 | 400    | `too_many_email_addresses`         | The account has 5 addresses already        |
 | 400    | `mailserver_not_found`             | The domain of the e-mail address has no mail server |
 | 400    | `invalid_domain_name`              | A name in `embed_domains` has no period in it |
-| 400    | `usage_above_plan_limits`          | Usage based billing can't be turned off while the account is above the limits of its plan |
+| 400    | `usage_above_plan_limits`          | Metered billing can't be turned off while the account is above the limits of its plan |
 | 400    | `login_link_already_sent`          | A link was sent less than 30 minutes ago and was not used yet |
 | 400    | `request_origin_invalid`           | An e-mail address was added without an `Origin` header of ours |
 | 404    | `user_not_found`                   | The user in `affiliate_user_name` does not exist |

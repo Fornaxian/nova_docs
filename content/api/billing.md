@@ -44,8 +44,8 @@ curl https://nova.storage/api/misc/subscriptions
 | `file_size_limit`        | Largest file which can be uploaded, in bytes                  |
 | `storage_limit`          | Storage in bytes                                              |
 | `monthly_transfer_cap`   | Transfer per 30 days in bytes                                 |
-| `price_per_tb_storage`   | With usage based billing: price per month of a TB of storage above the limit |
-| `price_per_tb_bandwidth` | With usage based billing: price of a TB of transfer above the limit |
+| `price_per_tb_storage`   | With metered billing: price per month of a TB of storage above the limit |
+| `price_per_tb_bandwidth` | With metered billing: price of a TB of transfer above the limit |
 | `file_sharing`           | Whether files can be shared with this plan                    |
 
 A plan can be ordered for 1, 6 or 12 months. A period of 6 months is 10%
@@ -69,7 +69,7 @@ The plan is charged from the credit every day. A day costs `monthly_fee ×
 discount`, divided by the 30.4375 days of an average month.
 
 Storage and transfer above the limits of the plan are refused, unless
-`usage_based_billing` is on for the account, see [PUT /user](/api/user/#put-user).
+`metered_billing` is on for the account, see [PUT /user](/api/user/#put-user).
 Then this usage is charged together with the plan: `price_per_tb_storage` per
 TB per month, and `price_per_tb_bandwidth` per TB.
 
@@ -163,7 +163,7 @@ period. `subscription` is required, without it the error is `missing_field`.
 
 The plan starts when the first payment arrives. A subscription has nothing to
 do with the account credit: its payments are not deposits, and the plan is not
-charged from the credit. With `usage_based_billing` on, the provider bills the
+charged from the credit. With `metered_billing` on, the provider bills the
 usage above the plan on an invoice of its own every month, in whole gigabytes:
 the usage of every day is rounded up.
 

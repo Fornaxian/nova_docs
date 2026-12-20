@@ -12,7 +12,7 @@ Every time you create or remove a file your account's storage usage will be
 updated. This can take some time. If your account's storage is full you will no
 longer be able to upload anything to the filesystem.
 
-If you need more than your plan includes, turn on usage based billing in the
+If you need more than your plan includes, turn on metered billing in the
 [subscription
 settings](https://nova.storage/user/subscription/metered_billing). Storage
 above your plan is then charged at €4 per TB per month, and data transfer at €1

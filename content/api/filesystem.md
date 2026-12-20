@@ -479,6 +479,9 @@ curl -u ":$NOVA_KEY" -d action=rename \
 The response is the [node](#the-node-object) at its new path. The ID of the
 node stays the same.
 
+The root of a shared link can be renamed but not moved. Its `target` is the new
+name on its own: `target=report 2026.pdf`. Your home directory can't be renamed.
+
 Errors: `node_already_exists` when the target is taken, `circular_dependency`
 when a directory is moved into itself, `path_not_found` when the target has
 another root, `cannot_modify_root_dir`.
@@ -614,7 +617,11 @@ The query string can have one of these in it:
 
 Without `trash` a delete can't be undone.
 
-The root itself can't be deleted, that gives `cannot_modify_root_dir`.
+The root of a shared link can only be deleted by its owner, and only with
+`trash`: it goes to the trash of their home directory. Anything else on a root
+gives `cannot_modify_root_dir`. What the owner trashes inside a shared directory
+goes to the trash of their home directory too, unless the shared directory has
+a `.Trash` of its own.
 
 ## Errors
 
